@@ -1,0 +1,28 @@
+# Define os estágios do nosso pipeline
+stages:
+  - build_and_push
+  - deploy
+
+# ---- Tarefa de Construção e Envio ----
+# Esta tarefa constrói a imagem Docker e a envia para o GitLab Container Registry
+build_and_push_job:
+  stage: build_and_push
+  image: docker:latest
+  services:
+    - docker:dind
+  script:
+    - docker login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY
+    - docker build -t $CI_REGISTRY_IMAGE .
+    - docker push $CI_REGISTRY_IMAGE
+  variables:
+    DOCKER_HOST: tcp://docker:2375
+  
+# ---- Tarefa de Implantação ----
+# Esta tarefa simula a implantação da imagem em um ambiente de produção
+deploy_job:
+  stage: deploy
+  script:
+    - echo "Iniciando a implantação da imagem $CI_REGISTRY_IMAGE..."
+    - echo "Simulando o deploy para um ambiente de produção..."
+    - echo "Comando de deploy simulado: kubectl apply -f deployment.yaml --image=$CI_REGISTRY_IMAGE"
+    - echo "Implantação concluída com sucesso!"
